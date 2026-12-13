@@ -7,7 +7,6 @@ import rw.ac.auca.savor_multi_user_food_ordering_system.repository.CookRepositor
 import rw.ac.auca.savor_multi_user_food_ordering_system.repository.CustomerRepository;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -29,16 +28,15 @@ public class CustomerService {
         return customerRepository.findAll();
     }
 
-    public Optional<Customer> getById(UUID id) {
-        return customerRepository.findById(id);
+    public Customer getById(UUID id) {
+        return customerRepository.findCustomerById(id);
     }
 
     public String update(UUID id, Customer updated) {
-        Optional<Customer> existing = customerRepository.findById(id);
-        if (existing.isEmpty()) {
+        Customer customer = customerRepository.findCustomerById(id);
+        if (customer == null) {
             return "The customer with that id does not exist";
         }
-        Customer customer = existing.get();
         customer.setFirstName(updated.getFirstName());
         customer.setLastName(updated.getLastName());
         customer.setUsername(updated.getUsername());
@@ -48,11 +46,11 @@ public class CustomerService {
     }
 
     public String delete(UUID id) {
-        Optional<Customer> existing = customerRepository.findById(id);
-        if (existing.isEmpty()) {
+        Customer existing = customerRepository.findCustomerById(id);
+        if (existing == null) {
             return "The customer with that id does not exist";
         }
-        customerRepository.delete(existing.get());
+        customerRepository.delete(existing);
         return "Customer deleted successfully";
     }
 
@@ -60,12 +58,11 @@ public class CustomerService {
         return customerRepository.findByLastNameIgnoreCaseOrderByFirstNameAsc(lastName);
     }
 
-    public Optional<List<Customer>> getCustomersOfCook(UUID cookId) {
+    // a null answer means the cook does not exist, an empty list means the cook has no customer
+    public List<Customer> getCustomersOfCook(UUID cookId) {
         if (!cookRepository.existsById(cookId)) {
-            return Optional.empty();
+            return null;
         }
-        return Optional.of(customerRepository.findCustomersByCookId(cookId));
+        return customerRepository.findCustomersByCookId(cookId);
     }
 }
-
-

@@ -4,6 +4,7 @@ Course: Web Technology and Internet · AUCA
 Student: Divine MUHOZA  
 Student ID: 27693  
 Project:Savor Multi User Food Ordering System (Mid-Term Examination)  
+Frontend repository: https://github.com/Di-code149/savor-multi-user-food-ordering-system-frontend  
 
 ---
 
@@ -161,11 +162,11 @@ Part F: Reports and Bulk Updates
 | **F1** | `GET` | `/api/food-orders/stats/by-status` | JPQL | `GROUP BY o.status` with `COUNT(o)` |
 | **F2** | `PATCH`| `/api/food-orders/cancel-day?cookId=...&date=...` | JPQL | Bulk update (`@Modifying`, `@Transactional`) non-delivered orders |
 
-Bonus (+10 Marks)
-| ID | Method | Endpoint | Query Type | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| **+5** | `GET` | `/api/dashboard/summary` | Reused / Derived | Returns JSON map: `customers`, `cooks`, `freeKitchenStations`, `ordersToday`, `pending`, `reviews` |
-| **+5** | `GET` | `/api/food-orders/page?page=0&size=5&sort=orderDate,desc` | Pageable | Returns `Page<FoodOrder>` with `totalPages` and `totalElements` |
+Endpoints used by the frontend bonus
+| Requirement | Method | Endpoint | Description |
+| :--- | :--- | :--- | :--- |
+| **B1** | `GET` | `/api/food-orders/stats/by-status` | Count of food orders per status (shown on the Home page) |
+| **B2** | `GET` | `/api/food-orders/between?start=...&end=...` | Food orders between two dates (From / To on the food orders page) |
 
 ---
 

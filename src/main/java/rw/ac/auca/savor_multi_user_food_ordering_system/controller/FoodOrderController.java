@@ -1,10 +1,6 @@
 package rw.ac.auca.savor_multi_user_food_ordering_system.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +11,6 @@ import rw.ac.auca.savor_multi_user_food_ordering_system.service.FoodOrderService
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @RestController
@@ -49,9 +44,9 @@ public class FoodOrderController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getById(@PathVariable UUID id) {
-        Optional<FoodOrder> order = foodOrderService.getById(id);
-        if (order.isPresent()) {
-            return ResponseEntity.ok(order.get());
+        FoodOrder order = foodOrderService.getById(id);
+        if (order != null) {
+            return ResponseEntity.ok(order);
         } else {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body("The food order with that id does not exist");
@@ -113,24 +108,6 @@ public class FoodOrderController {
     public ResponseEntity<String> cancelDay(@RequestParam UUID cookId, @RequestParam String date) {
         LocalDate orderDate = LocalDate.parse(date);
         return ResponseEntity.ok(foodOrderService.cancelDay(cookId, orderDate));
-    }
-
-    @GetMapping("/page")
-    public ResponseEntity<Page<FoodOrder>> getPage(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size,
-            @RequestParam(defaultValue = "orderDate,desc") String sort) {
-        Sort sortObj = Sort.unsorted();
-        if (sort != null && !sort.isBlank()) {
-            String[] parts = sort.split(",");
-            String property = parts[0];
-            Sort.Direction direction = (parts.length > 1 && parts[1].equalsIgnoreCase("desc"))
-                    ? Sort.Direction.DESC
-                    : Sort.Direction.ASC;
-            sortObj = Sort.by(direction, property);
-        }
-        Pageable pageable = PageRequest.of(page, size, sortObj);
-        return ResponseEntity.ok(foodOrderService.getPage(pageable));
     }
 }
 

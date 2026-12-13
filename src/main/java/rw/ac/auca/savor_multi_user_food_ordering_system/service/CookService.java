@@ -11,7 +11,6 @@ import rw.ac.auca.savor_multi_user_food_ordering_system.repository.MenuSectionRe
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -28,14 +27,19 @@ public class CookService {
 
     public String save(Cook cook) {
         if (cook.getKitchenStation() != null && cook.getKitchenStation().getId() != null) {
-            kitchenStationRepository.findById(cook.getKitchenStation().getId())
-                    .ifPresent(cook::setKitchenStation);
+            KitchenStation station = kitchenStationRepository.findKitchenStationById(cook.getKitchenStation().getId());
+            if (station != null) {
+                cook.setKitchenStation(station);
+            }
         }
         if (cook.getMenuSections() != null && !cook.getMenuSections().isEmpty()) {
             List<MenuSection> managedSections = new ArrayList<>();
             for (MenuSection ms : cook.getMenuSections()) {
                 if (ms.getId() != null) {
-                    menuSectionRepository.findById(ms.getId()).ifPresent(managedSections::add);
+                    MenuSection found = menuSectionRepository.findMenuSectionById(ms.getId());
+                    if (found != null) {
+                        managedSections.add(found);
+                    }
                 }
             }
             cook.setMenuSections(managedSections);
@@ -48,23 +52,24 @@ public class CookService {
         return cookRepository.findAll();
     }
 
-    public Optional<Cook> getById(UUID id) {
-        return cookRepository.findById(id);
+    public Cook getById(UUID id) {
+        return cookRepository.findCookById(id);
     }
 
     public String update(UUID id, Cook updated) {
-        Optional<Cook> existing = cookRepository.findById(id);
-        if (existing.isEmpty()) {
+        Cook cook = cookRepository.findCookById(id);
+        if (cook == null) {
             return "The cook with that id does not exist";
         }
-        Cook cook = existing.get();
         cook.setFirstName(updated.getFirstName());
         cook.setLastName(updated.getLastName());
         cook.setPhone(updated.getPhone());
 
         if (updated.getKitchenStation() != null && updated.getKitchenStation().getId() != null) {
-            kitchenStationRepository.findById(updated.getKitchenStation().getId())
-                    .ifPresent(cook::setKitchenStation);
+            KitchenStation station = kitchenStationRepository.findKitchenStationById(updated.getKitchenStation().getId());
+            if (station != null) {
+                cook.setKitchenStation(station);
+            }
         } else if (updated.getKitchenStation() == null) {
             cook.setKitchenStation(null);
         }
@@ -73,7 +78,10 @@ public class CookService {
             List<MenuSection> managedSections = new ArrayList<>();
             for (MenuSection ms : updated.getMenuSections()) {
                 if (ms.getId() != null) {
-                    menuSectionRepository.findById(ms.getId()).ifPresent(managedSections::add);
+                    MenuSection found = menuSectionRepository.findMenuSectionById(ms.getId());
+                    if (found != null) {
+                        managedSections.add(found);
+                    }
                 }
             }
             cook.setMenuSections(managedSections);
@@ -84,11 +92,11 @@ public class CookService {
     }
 
     public String delete(UUID id) {
-        Optional<Cook> existing = cookRepository.findById(id);
-        if (existing.isEmpty()) {
+        Cook existing = cookRepository.findCookById(id);
+        if (existing == null) {
             return "The cook with that id does not exist";
         }
-        cookRepository.delete(existing.get());
+        cookRepository.delete(existing);
         return "Cook deleted successfully";
     }
 
@@ -96,20 +104,23 @@ public class CookService {
         return cookRepository.findCooksByMenuSectionName(name);
     }
 
-    // cook owns the relationship , so i add the section to the cook's list and save the cook
+    // cook owns the relationship, so i add the section to the cook's list and save the cook
     public String addMenuSection(UUID cookId, UUID menuSectionId) {
-        Optional<Cook> cookOpt = cookRepository.findById(cookId);
-        if (cookOpt.isEmpty()) {
+        Cook cook = cookRepository.findCookById(cookId);
+        if (cook == null) {
             return "The cook with that id does not exist";
         }
-        Optional<MenuSection> sectionOpt = menuSectionRepository.findById(menuSectionId);
-        if (sectionOpt.isEmpty()) {
+        MenuSection section = menuSectionRepository.findMenuSectionById(menuSectionId);
+        if (section == null) {
             return "That menu section does not exist";
         }
-        Cook cook = cookOpt.get();
-        MenuSection section = sectionOpt.get();
-        boolean alreadyHas = cook.getMenuSections().stream()
-                .anyMatch(ms -> ms.getId().equals(menuSectionId));
+        boolean alreadyHas = false;
+        for (MenuSection ms : cook.getMenuSections()) {
+            if (ms.getId().equals(menuSectionId)) {
+                alreadyHas = true;
+                break;
+            }
+        }
         if (alreadyHas) {
             return "The cook already has that menu section";
         }
@@ -118,18 +129,16 @@ public class CookService {
         return "Menu section added to the cook";
     }
 
-    //check the station exists and is free before moving the cook to it
+    // check the station exists and is free before moving the cook to it
     public String changeKitchenStation(UUID cookId, int stationNumber) {
-        Optional<Cook> cookOpt = cookRepository.findById(cookId);
-        if (cookOpt.isEmpty()) {
+        Cook cook = cookRepository.findCookById(cookId);
+        if (cook == null) {
             return "The cook with that id does not exist";
         }
-        Optional<KitchenStation> stationOpt = kitchenStationRepository.findByStationNumber(stationNumber);
-        if (stationOpt.isEmpty()) {
+        KitchenStation targetStation = kitchenStationRepository.findByStationNumber(stationNumber);
+        if (targetStation == null) {
             return "The kitchen station with that stationNumber does not exist";
         }
-        KitchenStation targetStation = stationOpt.get();
-        Cook cook = cookOpt.get();
         if (cook.getKitchenStation() != null
                 && cook.getKitchenStation().getId().equals(targetStation.getId())) {
             return "Kitchen station changed successfully";
@@ -142,5 +151,3 @@ public class CookService {
         return "Kitchen station changed successfully";
     }
 }
-
-

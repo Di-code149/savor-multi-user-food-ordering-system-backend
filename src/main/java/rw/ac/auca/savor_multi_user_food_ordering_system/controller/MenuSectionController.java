@@ -8,7 +8,6 @@ import rw.ac.auca.savor_multi_user_food_ordering_system.model.MenuSection;
 import rw.ac.auca.savor_multi_user_food_ordering_system.service.MenuSectionService;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @RestController
@@ -31,9 +30,9 @@ public class MenuSectionController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getById(@PathVariable UUID id) {
-        Optional<MenuSection> section = menuSectionService.getById(id);
-        if (section.isPresent()) {
-            return ResponseEntity.ok(section.get());
+        MenuSection section = menuSectionService.getById(id);
+        if (section != null) {
+            return ResponseEntity.ok(section);
         } else {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body("The menu section with that id does not exist");

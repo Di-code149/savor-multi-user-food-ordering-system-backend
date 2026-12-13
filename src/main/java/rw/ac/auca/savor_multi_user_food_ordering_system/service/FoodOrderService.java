@@ -1,11 +1,10 @@
 package rw.ac.auca.savor_multi_user_food_ordering_system.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import rw.ac.auca.savor_multi_user_food_ordering_system.model.Cook;
+import rw.ac.auca.savor_multi_user_food_ordering_system.model.Customer;
 import rw.ac.auca.savor_multi_user_food_ordering_system.model.FoodOrder;
 import rw.ac.auca.savor_multi_user_food_ordering_system.model.OrderStatus;
 import rw.ac.auca.savor_multi_user_food_ordering_system.repository.CookRepository;
@@ -15,7 +14,6 @@ import rw.ac.auca.savor_multi_user_food_ordering_system.repository.ReviewReposit
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -43,9 +41,8 @@ public class FoodOrderService {
             return "Food order date cannot be in the past";
         }
         if (foodOrder.getCook() != null && foodOrder.getCook().getId() != null) {
-            Optional<Cook> cookOpt = cookRepository.findById(foodOrder.getCook().getId());
-            if (cookOpt.isPresent()) {
-                Cook cook = cookOpt.get();
+            Cook cook = cookRepository.findCookById(foodOrder.getCook().getId());
+            if (cook != null) {
                 foodOrder.setCook(cook);
                 if (foodOrderRepository.existsByCookAndOrderDateAndStatusNot(cook, foodOrder.getOrderDate(), OrderStatus.CANCELLED)) {
                     return "Cook already has an order on that date";
@@ -53,8 +50,10 @@ public class FoodOrderService {
             }
         }
         if (foodOrder.getCustomer() != null && foodOrder.getCustomer().getId() != null) {
-            customerRepository.findById(foodOrder.getCustomer().getId())
-                    .ifPresent(foodOrder::setCustomer);
+            Customer customer = customerRepository.findCustomerById(foodOrder.getCustomer().getId());
+            if (customer != null) {
+                foodOrder.setCustomer(customer);
+            }
         }
         // Force PENDING so the client cannot create a DELIVERED order directly
         foodOrder.setStatus(OrderStatus.PENDING);
@@ -62,13 +61,12 @@ public class FoodOrderService {
         return "Food order saved successfully";
     }
 
-    // D2: only PENDING -> PREPARING/CANCELLED and PREPARING -> DELIVERED/CANCELLED are allowed
+    // D2: the allowed moves are PENDING to PREPARING or CANCELLED, and PREPARING to DELIVERED or CANCELLED
     public String updateStatus(UUID id, OrderStatus newStatus) {
-        Optional<FoodOrder> existing = foodOrderRepository.findById(id);
-        if (existing.isEmpty()) {
+        FoodOrder order = foodOrderRepository.findFoodOrderById(id);
+        if (order == null) {
             return "The food order with that id does not exist";
         }
-        FoodOrder order = existing.get();
         OrderStatus current = order.getStatus();
 
         boolean allowed = false;
@@ -93,16 +91,15 @@ public class FoodOrderService {
         return foodOrderRepository.findAll();
     }
 
-    public Optional<FoodOrder> getById(UUID id) {
-        return foodOrderRepository.findById(id);
+    public FoodOrder getById(UUID id) {
+        return foodOrderRepository.findFoodOrderById(id);
     }
 
     public String update(UUID id, FoodOrder updated) {
-        Optional<FoodOrder> existing = foodOrderRepository.findById(id);
-        if (existing.isEmpty()) {
+        FoodOrder order = foodOrderRepository.findFoodOrderById(id);
+        if (order == null) {
             return "The food order with that id does not exist";
         }
-        FoodOrder order = existing.get();
         if (updated.getOrderDate() != null) {
             order.setOrderDate(updated.getOrderDate());
         }
@@ -111,27 +108,31 @@ public class FoodOrderService {
         }
         order.setTotalAmount(updated.getTotalAmount());
         if (updated.getCustomer() != null && updated.getCustomer().getId() != null) {
-            customerRepository.findById(updated.getCustomer().getId())
-                    .ifPresent(order::setCustomer);
+            Customer customer = customerRepository.findCustomerById(updated.getCustomer().getId());
+            if (customer != null) {
+                order.setCustomer(customer);
+            }
         }
         if (updated.getCook() != null && updated.getCook().getId() != null) {
-            cookRepository.findById(updated.getCook().getId())
-                    .ifPresent(order::setCook);
+            Cook cook = cookRepository.findCookById(updated.getCook().getId());
+            if (cook != null) {
+                order.setCook(cook);
+            }
         }
         foodOrderRepository.save(order);
         return "Food order updated successfully";
     }
 
-    //IF REVIEWS exist, deleting the order would leave orphan reviews, so i block it here
+    // if reviews exist, deleting the order would leave orphan reviews, so i block it here
     public String delete(UUID id) {
-        Optional<FoodOrder> existing = foodOrderRepository.findById(id);
-        if (existing.isEmpty()) {
+        FoodOrder existing = foodOrderRepository.findFoodOrderById(id);
+        if (existing == null) {
             return "The food order with that id does not exist";
         }
-        if (reviewRepository.existsByFoodOrder(existing.get())) {
+        if (reviewRepository.existsByFoodOrder(existing)) {
             return "That food order has reviews, delete them first";
         }
-        foodOrderRepository.delete(existing.get());
+        foodOrderRepository.delete(existing);
         return "Food order deleted successfully";
     }
 
@@ -153,11 +154,4 @@ public class FoodOrderService {
         int count = foodOrderRepository.cancelOrdersForCookOnDate(cookId, date, OrderStatus.CANCELLED, OrderStatus.DELIVERED);
         return count + " food orders cancelled";
     }
-
-    public Page<FoodOrder> getPage(Pageable pageable) {
-        return foodOrderRepository.findAll(pageable);
-    }
 }
-
-
-

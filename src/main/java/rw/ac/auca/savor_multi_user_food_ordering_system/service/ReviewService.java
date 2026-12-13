@@ -10,7 +10,6 @@ import rw.ac.auca.savor_multi_user_food_ordering_system.repository.ReviewReposit
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -23,11 +22,10 @@ public class ReviewService {
     private FoodOrderRepository foodOrderRepository;
 
     public String save(UUID foodOrderId, Review review) {
-        Optional<FoodOrder> orderOpt = foodOrderRepository.findById(foodOrderId);
-        if (orderOpt.isEmpty()) {
+        FoodOrder order = foodOrderRepository.findFoodOrderById(foodOrderId);
+        if (order == null) {
             return "The food order with that id does not exist";
         }
-        FoodOrder order = orderOpt.get();
         if (order.getStatus() != OrderStatus.DELIVERED) {
             return "Reviews are only for DELIVERED food orders";
         }
@@ -42,11 +40,11 @@ public class ReviewService {
     }
 
     public String delete(UUID id) {
-        Optional<Review> existing = reviewRepository.findById(id);
-        if (existing.isEmpty()) {
+        Review existing = reviewRepository.findReviewById(id);
+        if (existing == null) {
             return "The review with that id does not exist";
         }
-        reviewRepository.delete(existing.get());
+        reviewRepository.delete(existing);
         return "Review deleted successfully";
     }
 }

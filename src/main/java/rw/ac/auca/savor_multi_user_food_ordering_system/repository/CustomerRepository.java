@@ -15,6 +15,8 @@ public interface CustomerRepository extends JpaRepository<Customer, UUID> {
     // IgnoreCase makes "muhoza" match "Muhoza"; OrderByFirstNameAsc sorts the result A-Z
     List<Customer> findByLastNameIgnoreCaseOrderByFirstNameAsc(String lastName);
 
+    Customer findCustomerById(UUID id);
+
     @Query("SELECT DISTINCT o.customer FROM FoodOrder o WHERE o.cook.id = :cookId")
     List<Customer> findCustomersByCookId(@Param("cookId") UUID cookId);
 }

@@ -18,6 +18,8 @@ public interface CookRepository extends JpaRepository<Cook, UUID> {
     @Query("SELECT c FROM Cook c JOIN c.menuSections m WHERE LOWER(m.name) = LOWER(:name)")
     List<Cook> findCooksByMenuSectionName(@Param("name") String name);
 
+    Cook findCookById(UUID id);
+
     boolean existsByKitchenStation(KitchenStation kitchenStation);
 }
 

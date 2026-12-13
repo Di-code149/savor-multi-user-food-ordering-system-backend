@@ -6,7 +6,6 @@ import rw.ac.auca.savor_multi_user_food_ordering_system.model.KitchenStation;
 import rw.ac.auca.savor_multi_user_food_ordering_system.repository.KitchenStationRepository;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @Service
@@ -24,16 +23,15 @@ public class KitchenStationService {
         return kitchenStationRepository.findAll();
     }
 
-    public Optional<KitchenStation> getById(UUID id) {
-        return kitchenStationRepository.findById(id);
+    public KitchenStation getById(UUID id) {
+        return kitchenStationRepository.findKitchenStationById(id);
     }
 
     public String update(UUID id, KitchenStation updated) {
-        Optional<KitchenStation> existing = kitchenStationRepository.findById(id);
-        if (existing.isEmpty()) {
+        KitchenStation station = kitchenStationRepository.findKitchenStationById(id);
+        if (station == null) {
             return "The kitchen station with that id does not exist";
         }
-        KitchenStation station = existing.get();
         station.setStationNumber(updated.getStationNumber());
         station.setName(updated.getName());
         kitchenStationRepository.save(station);
@@ -41,11 +39,11 @@ public class KitchenStationService {
     }
 
     public String delete(UUID id) {
-        Optional<KitchenStation> existing = kitchenStationRepository.findById(id);
-        if (existing.isEmpty()) {
+        KitchenStation existing = kitchenStationRepository.findKitchenStationById(id);
+        if (existing == null) {
             return "The kitchen station with that id does not exist";
         }
-        kitchenStationRepository.delete(existing.get());
+        kitchenStationRepository.delete(existing);
         return "Kitchen station deleted successfully";
     }
 
@@ -53,4 +51,3 @@ public class KitchenStationService {
         return kitchenStationRepository.findFreeKitchenStations();
     }
 }
-

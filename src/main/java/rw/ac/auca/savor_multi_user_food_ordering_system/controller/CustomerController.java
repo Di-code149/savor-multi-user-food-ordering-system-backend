@@ -8,7 +8,6 @@ import rw.ac.auca.savor_multi_user_food_ordering_system.model.Customer;
 import rw.ac.auca.savor_multi_user_food_ordering_system.service.CustomerService;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @RestController
@@ -31,9 +30,9 @@ public class CustomerController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getById(@PathVariable UUID id) {
-        Optional<Customer> customer = customerService.getById(id);
-        if (customer.isPresent()) {
-            return ResponseEntity.ok(customer.get());
+        Customer customer = customerService.getById(id);
+        if (customer != null) {
+            return ResponseEntity.ok(customer);
         } else {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body("The customer with that id does not exist");
@@ -67,9 +66,9 @@ public class CustomerController {
 
     @GetMapping("/of-cook/{cookId}")
     public ResponseEntity<?> getCustomersOfCook(@PathVariable UUID cookId) {
-        Optional<List<Customer>> opt = customerService.getCustomersOfCook(cookId);
-        if (opt.isPresent()) {
-            return ResponseEntity.ok(opt.get());
+        List<Customer> customers = customerService.getCustomersOfCook(cookId);
+        if (customers != null) {
+            return ResponseEntity.ok(customers);
         } else {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body("The cook with that id does not exist");

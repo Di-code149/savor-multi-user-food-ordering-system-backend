@@ -8,7 +8,6 @@ import rw.ac.auca.savor_multi_user_food_ordering_system.model.KitchenStation;
 import rw.ac.auca.savor_multi_user_food_ordering_system.service.KitchenStationService;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 @RestController
@@ -31,9 +30,9 @@ public class KitchenStationController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> getById(@PathVariable UUID id) {
-        Optional<KitchenStation> station = kitchenStationService.getById(id);
-        if (station.isPresent()) {
-            return ResponseEntity.ok(station.get());
+        KitchenStation station = kitchenStationService.getById(id);
+        if (station != null) {
+            return ResponseEntity.ok(station);
         } else {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body("The kitchen station with that id does not exist");

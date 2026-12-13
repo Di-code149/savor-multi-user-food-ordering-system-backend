@@ -13,9 +13,11 @@ import java.util.UUID;
 @Repository
 public interface ReviewRepository extends JpaRepository<Review, UUID> {
 
-    // Navigate review -> foodOrder -> customer -> username; DESC puts the newest review first
+    // Navigate from review to foodOrder to customer to username; DESC puts the newest review first
     @Query("SELECT r FROM Review r WHERE r.foodOrder.customer.username = :username ORDER BY r.reviewDate DESC")
     List<Review> findReviewsByCustomerUsername(@Param("username") String username);
+
+    Review findReviewById(UUID id);
 
     // Used before deleting an order so reviews don't point to a deleted order
     boolean existsByFoodOrder(FoodOrder foodOrder);
